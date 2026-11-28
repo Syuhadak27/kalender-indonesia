@@ -54,6 +54,10 @@
 
     <string name="settings_title">Pengaturan</string>
     <string name="settings_intro">Atur informasi yang ditampilkan pada sel tanggal.</string>
+    <string name="theme_title">Tema aplikasi</string>
+    <string name="theme_auto">Auto (mengikuti sistem)</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap (edisi malam)</string>
     <string name="option_hijri">Tampilkan tanggal Hijriah</string>
     <string name="option_pasaran">Tampilkan Pasaran Jawa</string>
     <string name="option_holidays">Tampilkan hari libur</string>

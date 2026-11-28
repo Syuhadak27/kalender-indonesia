@@ -13,6 +13,7 @@ public final class Prefs {
     public static final String KEY_SHOW_HIJRI = "show_hijri";
     public static final String KEY_SHOW_PASARAN = "show_pasaran";
     public static final String KEY_SHOW_HOLIDAYS = "show_holidays";
+    public static final String KEY_THEME = "theme_mode"; // 0=auto, 1=light, 2=dark
 
     private Prefs() {
     }
@@ -27,6 +28,14 @@ public final class Prefs {
 
     public static void setBool(Context context, String key, boolean value) {
         get(context).edit().putBoolean(key, value).apply();
+    }
+
+    public static int getInt(Context context, String key, int fallback) {
+        return get(context).getInt(key, fallback);
+    }
+
+    public static void setInt(Context context, String key, int value) {
+        get(context).edit().putInt(key, value).apply();
     }
 
     private static String noteKey(LocalDate date) {

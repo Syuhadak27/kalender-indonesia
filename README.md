@@ -28,8 +28,10 @@ studi terhadap aplikasi referensi.
 - Pengaturan untuk menyembunyikan Hijriah / Pasaran / libur.
 - Menu **Cek Update** → mengambil rilis terbaru dari GitHub API dan menawarkan
   tautan halaman rilis jika versinya lebih baru.
-- Identitas visual baru: tema gelap "edisi malam" (navy + amber), kartu melengkung.
-  Sengaja **tidak** mengikuti tampilan aplikasi referensi.
+- **Tema: Auto / Terang / Gelap** — pengaturan ⋮ → Pengaturan → "Tema aplikasi".
+  Auto mengikuti mode sistem; Gelap = "edisi malam" navy + amber; Terang = kream
+  hangat dengan aksen amber. Palet terang ada di `values/colors.xml`, gelap di
+  `values-night/colors.xml`; perubahan langsung diterapkan tanpa restart.
 - Layout **edge-to-edge**: background header memenuhi layar dan masuk ke bawah status
   bar (ikon sinyal/baterai/jam); konten paling bawah diberi padding insets supaya
   tidak tertutup navigation bar. Berlaku juga di halaman Pengaturan.
@@ -125,4 +127,4 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 2` / `versionName 1.1.0` (di `app/build.gradle`) — rilis GitHub `v1.1.0`.
+`versionCode 3` / `versionName 1.2.0` (di `app/build.gradle`) — rilis GitHub `v1.2.0`.

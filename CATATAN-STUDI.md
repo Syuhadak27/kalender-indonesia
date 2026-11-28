@@ -46,8 +46,9 @@ lebih kecil dan tanpa ketergantungan pihak ketiga:
 - Ikon aplikasi berasal dari `icon.png` milik pengguna (root proyek), bukan dari APK referensi.
 - Interaksi revisi: geser kiri/kanan untuk pindah bulan, panel catatan tersembunyi
   sampai diminta, dan ringkasan tanggal merah bulanan ala tanggalan fisik.
-- Revisi berikutnya: fitur "Lompat ke Tahun" (grid 20 tahun) dan layout edge-to-edge
-  yang memenuhi layar hingga ke area ikon status bar.
+- Revisi berikutnya: fitur "Lompat ke Tahun" (grid 20 tahun), layout edge-to-edge
+  yang memenuhi layar hingga ke area ikon status bar, update checker GitHub Release,
+  dan pilihan tema Auto/Terang/Gelap (v1.2.0).
 - Build lokal memakai Gradle wrapper; build CI memakai GitHub Actions dengan APK release
   yang ditandatangani keystore proyek.
 - Informasi tambahan (dikoreksi): referensi memakai array pasaran

@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private DayAdapter adapter;
     private GridView grid;
     private boolean monthAnimating;
+    private boolean appliedDark;
     private TextView title;
     private TextView detail;
     private TextView holidaySummary;
@@ -46,7 +47,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeHelper.apply(this);
         super.onCreate(savedInstanceState);
+        appliedDark = ThemeHelper.isDark(this);
         setContentView(R.layout.activity_main);
         applyEdgeToEdge();
 
@@ -157,6 +160,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeHelper.isDark(this) != appliedDark) {
+            recreate();
+            return;
+        }
         loadOptions();
         if (adapter != null) {
             adapter.setOptions(adapter.getMonth(), selected, showHijri, showPasaran, showHolidays);
