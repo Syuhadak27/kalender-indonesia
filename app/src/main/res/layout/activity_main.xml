@@ -168,6 +168,13 @@
             android:textSize="13sp"
             android:lineSpacingExtra="2dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/holiday_expand_hint"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <!-- Panel detail + catatan -->
@@ -187,32 +194,15 @@
             android:background="@color/accent" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/legend"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp" />
-
-        <TextView
             android:id="@+id/date_detail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:minLines="3"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
-        <Button
-            android:id="@+id/toggle_note"
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_button_outline"
-            android:text="@string/note_write"
-            android:textColor="@color/accent"
-            android:textAllCaps="false" />
-
+        <!-- Catatan langsung terbuka saat tanggal diklik; tanpa tombol pembuka. -->
         <LinearLayout
             android:id="@+id/note_panel"
             android:layout_width="match_parent"
@@ -234,34 +224,16 @@
                 android:textColorHint="@color/text_secondary"
                 android:textSize="14sp" />
 
-            <LinearLayout
+            <Button
+                android:id="@+id/save_note"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/save_note"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_button_accent"
-                    android:text="@string/save_note"
-                    android:textColor="@color/on_accent"
-                    android:textAllCaps="false"
-                    android:textStyle="bold" />
-
-                <Button
-                    android:id="@+id/delete_note"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="10dp"
-                    android:background="@drawable/bg_button_outline"
-                    android:text="@string/delete_note"
-                    android:textColor="@color/text_primary"
-                    android:textAllCaps="false" />
-            </LinearLayout>
+                android:background="@drawable/bg_button_accent"
+                android:text="@string/save_note"
+                android:textColor="@color/on_accent"
+                android:textAllCaps="false"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -23,8 +23,10 @@ studi terhadap aplikasi referensi.
 - Penanda **hari libur nasional** (tetap + berbasis Hijriah + Imlek 2025—2030) dan
   **ringkasan tanggal merah sebulan penuh** di bawah grid (ketuk untuk melihat semua),
   menyerupai halaman tanggalan fisik.
-- Catatan per tanggal tersimpan lokal di SharedPreferences. Panel catatan **tidak
-  ditampilkan terus-menerus** — buka dengan tombol "Tulis catatan" / "Lihat / ubah catatan".
+- Catatan per tanggal tersimpan lokal di SharedPreferences. Editor catatan **langsung
+  terbuka saat tanggal diklik** (tanpa tombol pembuka), dengan warna biru khusus
+  untuk editor dan titik penanda. Tidak ada tombol hapus; hapus dengan mengosongkan
+  teks lalu Simpan.
 - Pengaturan untuk menyembunyikan Hijriah / Pasaran / libur.
 - Menu **Cek Update** → mengambil rilis terbaru dari GitHub API dan menawarkan
   tautan halaman rilis jika versinya lebih baru.
@@ -132,4 +134,5 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 7` / `versionName 1.6.0` (di `app/build.gradle`) — rilis GitHub `v1.6.0`.
+`versionCode 8` / `versionName 1.7.0` (di `app/build.gradle`) — rilis GitHub `v1.7.0`.
+Build lokal tidak dipakai lagi; APK release dihasilkan oleh GitHub Actions.

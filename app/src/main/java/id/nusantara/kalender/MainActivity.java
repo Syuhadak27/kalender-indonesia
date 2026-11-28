@@ -45,7 +45,6 @@ public class MainActivity extends Activity {
     private TextView holidaySummary;
     private EditText noteEditor;
     private View notePanel;
-    private Button toggleNote;
 
     private boolean showHijri;
     private boolean showPasaran;
@@ -71,7 +70,6 @@ public class MainActivity extends Activity {
         detail = findViewById(R.id.date_detail);
         noteEditor = findViewById(R.id.note_editor);
         notePanel = findViewById(R.id.note_panel);
-        toggleNote = findViewById(R.id.toggle_note);
         holidaySummary = findViewById(R.id.holiday_summary);
 
         loadOptions();
@@ -84,7 +82,8 @@ public class MainActivity extends Activity {
             if (date == null) return;
             selected = date;
             adapter.setSelected(date);
-            noteVisible = false;
+            // Klik tanggal langsung membuka editor catatan untuk tanggal itu.
+            noteVisible = true;
             refreshDetail();
         });
 
@@ -92,12 +91,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.next_month).setOnClickListener(v -> changeMonth(1));
         findViewById(R.id.today_button).setOnClickListener(v -> goTo(LocalDate.now()));
         title.setOnClickListener(v -> showMonthYearPicker());
-
-        //Catatan tidak ditampilkan terus-menerus; buka hanya saat diminta.
-        toggleNote.setOnClickListener(v -> {
-            noteVisible = !noteVisible;
-            refreshDetail();
-        });
 
         //Ketuk ringkasan untuk melihat semua tanggal merah dalam bulan.
         holidaySummary.setOnClickListener(v -> {
@@ -134,14 +127,6 @@ public class MainActivity extends Activity {
             refreshDetail();
             Toast.makeText(this, R.string.note_saved, Toast.LENGTH_SHORT).show();
         });
-        findViewById(R.id.delete_note).setOnClickListener(v -> {
-            Prefs.deleteNote(this, selected);
-            noteEditor.setText("");
-            adapter.refreshNotes();
-            refreshDetail();
-            Toast.makeText(this, R.string.note_deleted, Toast.LENGTH_SHORT).show();
-        });
-
         ImageButton more = findViewById(R.id.more_button);
         more.setOnClickListener(this::showMenu);
 
@@ -253,12 +238,6 @@ public class MainActivity extends Activity {
         detail.setText(CalendarData.detailText(this, selected, showHijri, showPasaran, showHolidays));
         noteEditor.setText(Prefs.getNote(this, selected));
         notePanel.setVisibility(noteVisible ? View.VISIBLE : View.GONE);
-        if (noteVisible) {
-            toggleNote.setText(R.string.note_hide);
-        } else {
-            toggleNote.setText(Prefs.hasNote(this, selected)
-                    ? R.string.note_view : R.string.note_write);
-        }
     }
 
     /** Daftar tanggal merah sebulan penuh, seperti halaman tanggalan fisik. */

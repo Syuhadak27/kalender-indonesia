@@ -22,19 +22,13 @@
     <string name="cancel">Batal</string>
     <string name="close">Tutup</string>
 
-    <string name="legend">Amber = hari ini • Merah = libur • Titik = ada catatan</string>
     <string name="note_hint">Tulis catatan untuk tanggal ini…</string>
-    <string name="note_write">Tulis catatan</string>
-    <string name="note_view">Lihat / ubah catatan</string>
-    <string name="note_hide">Sembunyikan catatan</string>
     <string name="holiday_title">TANGGAL MERAH BULAN INI</string>
     <string name="holiday_empty">Tidak ada tanggal merah bulan ini.</string>
     <string name="holiday_disabled">Tampilan hari libur dimatikan di Pengaturan.</string>
     <string name="swipe_hint">Geser kiri/kanan untuk pindah bulan</string>
     <string name="save_note">Simpan</string>
-    <string name="delete_note">Hapus</string>
     <string name="note_saved">Catatan tersimpan</string>
-    <string name="note_deleted">Catatan dihapus</string>
 
     <string name="check_update">Cek Update</string>
     <string name="jump_year">Lompat ke Tahun</string>

@@ -28,4 +28,6 @@
 
     <!-- Penanda catatan tetap biru terang supaya kontras di latar navy. -->
     <color name="note_dot">#FF60A5FA</color>
+    <color name="note_bg">#FF12213B</color>
+    <color name="note_border">#FF60A5FA</color>
 </resources>

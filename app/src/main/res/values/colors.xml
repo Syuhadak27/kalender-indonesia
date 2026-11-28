@@ -28,4 +28,6 @@
 
     <!-- Penanda "ada catatan": biru, sengaja beda dari amber (hari ini) & merah (libur). -->
     <color name="note_dot">#FF2563EB</color>
+    <color name="note_bg">#FFF1F6FF</color>
+    <color name="note_border">#FF93C5FD</color>
 </resources>
