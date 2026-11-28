@@ -21,15 +21,14 @@ studi terhadap aplikasi referensi.
 - **Pasaran Jawa** (Wage, Kliwon, Legi, Pahing, Pon; epoch 1970-01-01 = Wage),
   sama dengan konvensi aplikasi referensi. Mis. 1 Jan 2001 = Pahing, 28 Nov 2026 = Wage.
 - Penanda **hari libur nasional** (tetap + berbasis Hijriah + Imlek 2025—2030) dan
-  **ringkasan tanggal merah sebulan penuh** di bawah grid (ketuk untuk melihat semua),
-  menyerupai halaman tanggalan fisik.
-- Catatan per tanggal tersimpan lokal di SharedPreferences. Editor catatan **langsung
-  terbuka saat tanggal diklik** (tanpa tombol pembuka), dengan warna biru khusus
-  untuk editor dan titik penanda. Tidak ada tombol hapus; hapus dengan mengosongkan
-  teks lalu Simpan.
+  **ringkasan tanggal merah sebulan penuh** di bawah grid, menyerupai tanggalan fisik.
+- Layar utama sengaja bersih: **tidak ada kartu detail tanggal** dan tidak ada teks
+  keterangan legenda. Detail tanggal + catatan muncul dalam **dialog saat tanggal
+  diklik**. Catatan tersimpan lokal di SharedPreferences, memakai warna biru khusus
+  (titik penanda & editor). Tidak ada tombol hapus; kosongkan teks lalu Simpan.
 - Pengaturan untuk menyembunyikan Hijriah / Pasaran / libur.
-- Menu **Cek Update** → mengambil rilis terbaru dari GitHub API dan menawarkan
-  tautan halaman rilis jika versinya lebih baru.
+- Menu **Cek Update** → mengambil rilis terbaru dari GitHub API; jika ada versi baru,
+  tombol **Unduh & pasang** langsung mengunduh APK aset rilis dan memasangnya.
 - **Tema: Auto / Terang / Gelap** — pengaturan ⋮ → Pengaturan → "Tema aplikasi".
   Auto mengikuti mode sistem; Gelap = "edisi malam" navy + amber; Terang = kream
   hangat dengan aksen amber. Palet terang ada di `values/colors.xml`, gelap di
@@ -134,5 +133,5 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 8` / `versionName 1.7.0` (di `app/build.gradle`) — rilis GitHub `v1.7.0`.
+`versionCode 9` / `versionName 1.8.0` (di `app/build.gradle`) — rilis GitHub `v1.8.0`.
 Build lokal tidak dipakai lagi; APK release dihasilkan oleh GitHub Actions.

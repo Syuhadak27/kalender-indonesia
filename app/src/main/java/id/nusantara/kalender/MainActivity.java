@@ -14,7 +14,6 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageButton;
@@ -41,15 +40,11 @@ public class MainActivity extends Activity {
     private boolean monthAnimating;
     private boolean appliedDark;
     private TextView title;
-    private TextView detail;
     private TextView holidaySummary;
-    private EditText noteEditor;
-    private View notePanel;
 
     private boolean showHijri;
     private boolean showPasaran;
     private boolean showHolidays;
-    private boolean noteVisible;
     private boolean holidayExpanded;
     private AlertDialog yearDialog;
     private File pendingInstall;
@@ -67,9 +62,6 @@ public class MainActivity extends Activity {
         applyEdgeToEdge();
 
         title = findViewById(R.id.month_year);
-        detail = findViewById(R.id.date_detail);
-        noteEditor = findViewById(R.id.note_editor);
-        notePanel = findViewById(R.id.note_panel);
         holidaySummary = findViewById(R.id.holiday_summary);
 
         loadOptions();
@@ -82,9 +74,7 @@ public class MainActivity extends Activity {
             if (date == null) return;
             selected = date;
             adapter.setSelected(date);
-            // Klik tanggal langsung membuka editor catatan untuk tanggal itu.
-            noteVisible = true;
-            refreshDetail();
+            showDateDialog(date);
         });
 
         findViewById(R.id.prev_month).setOnClickListener(v -> changeMonth(-1));
@@ -121,17 +111,10 @@ public class MainActivity extends Activity {
             return event.getAction() == MotionEvent.ACTION_UP && handled;
         });
 
-        findViewById(R.id.save_note).setOnClickListener(v -> {
-            Prefs.saveNote(this, selected, noteEditor.getText().toString());
-            adapter.refreshNotes();
-            refreshDetail();
-            Toast.makeText(this, R.string.note_saved, Toast.LENGTH_SHORT).show();
-        });
         ImageButton more = findViewById(R.id.more_button);
         more.setOnClickListener(this::showMenu);
 
         updateTitle();
-        refreshDetail();
         updateHolidaySummary();
     }
 
@@ -167,7 +150,6 @@ public class MainActivity extends Activity {
         if (adapter != null) {
             adapter.setOptions(adapter.getMonth(), selected, showHijri, showPasaran, showHolidays);
         }
-        refreshDetail();
         updateHolidaySummary();
     }
 
@@ -223,9 +205,7 @@ public class MainActivity extends Activity {
     private void applyGoTo(LocalDate date) {
         selected = date;
         adapter.setMonth(date);
-        noteVisible = false;
         updateTitle();
-        refreshDetail();
         updateHolidaySummary();
     }
 
@@ -234,10 +214,38 @@ public class MainActivity extends Activity {
         title.setText(CalendarData.MONTHS[month.getMonthValue() - 1] + " " + month.getYear());
     }
 
-    private void refreshDetail() {
-        detail.setText(CalendarData.detailText(this, selected, showHijri, showPasaran, showHolidays));
-        noteEditor.setText(Prefs.getNote(this, selected));
-        notePanel.setVisibility(noteVisible ? View.VISIBLE : View.GONE);
+    /** Dialog tanggal: detail + catatan, dibuka saat tanggal diklik. */
+    private void showDateDialog(LocalDate date) {
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_date_note, null);
+        TextView titleText = view.findViewById(R.id.dialog_date_title);
+        TextView detailText = view.findViewById(R.id.dialog_date_details);
+        EditText editor = view.findViewById(R.id.dialog_note_editor);
+
+        titleText.setText(CalendarData.longDate(date));
+        StringBuilder info = new StringBuilder();
+        if (showHijri) info.append("Hijriah: ").append(CalendarData.hijriText(date))
+                .append(" (perkiraan)\n");
+        if (showPasaran) info.append("Pasaran: ").append(CalendarData.pasaran(date)).append('\n');
+        if (showHolidays) {
+            info.append("Libur: ");
+            java.util.List<String> holidays = CalendarData.holidays(date);
+            info.append(holidays.isEmpty() ? "Tidak ada"
+                    : android.text.TextUtils.join(", ", holidays));
+        }
+        detailText.setText(info.toString());
+        editor.setText(Prefs.getNote(this, date));
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .create();
+        view.findViewById(R.id.dialog_save_note).setOnClickListener(v -> {
+            Prefs.saveNote(this, date, editor.getText().toString());
+            adapter.refreshNotes();
+            Toast.makeText(this, R.string.note_saved, Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        });
+        view.findViewById(R.id.dialog_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     /** Daftar tanggal merah sebulan penuh, seperti halaman tanggalan fisik. */
