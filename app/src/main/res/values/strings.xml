@@ -30,7 +30,6 @@
     <string name="holiday_title">TANGGAL MERAH BULAN INI</string>
     <string name="holiday_empty">Tidak ada tanggal merah bulan ini.</string>
     <string name="holiday_disabled">Tampilan hari libur dimatikan di Pengaturan.</string>
-    <string name="holiday_expand_hint">Ketuk untuk melihat semua</string>
     <string name="swipe_hint">Geser kiri/kanan untuk pindah bulan</string>
     <string name="save_note">Simpan</string>
     <string name="delete_note">Hapus</string>

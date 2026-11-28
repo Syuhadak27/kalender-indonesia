@@ -25,4 +25,7 @@
     <color name="header_text">#FFFFFFFF</color>
     <color name="header_subtext">#CCE5E7F0</color>
     <color name="header_accent">#FFF5A524</color>
+
+    <!-- Penanda catatan tetap biru terang supaya kontras di latar navy. -->
+    <color name="note_dot">#FF60A5FA</color>
 </resources>
