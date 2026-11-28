@@ -31,7 +31,9 @@ studi terhadap aplikasi referensi.
 - **Tema: Auto / Terang / Gelap** — pengaturan ⋮ → Pengaturan → "Tema aplikasi".
   Auto mengikuti mode sistem; Gelap = "edisi malam" navy + amber; Terang = kream
   hangat dengan aksen amber. Palet terang ada di `values/colors.xml`, gelap di
-  `values-night/colors.xml`; perubahan langsung diterapkan tanpa restart.
+  `values-night/colors.xml`; perubahan langsung diterapkan tanpa restart. Mode Auto
+  selalu mengembalikan `uiMode` ke nilai sistem (bukan mode terakhir yang dipilih),
+  jadi tidak ada tumpang tindih antar tema.
 - Layout **edge-to-edge**: background header memenuhi layar dan masuk ke bawah status
   bar (ikon sinyal/baterai/jam); konten paling bawah diberi padding insets supaya
   tidak tertutup navigation bar. Berlaku juga di halaman Pengaturan.
@@ -130,4 +132,4 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 4` / `versionName 1.3.0` (di `app/build.gradle`) — rilis GitHub `v1.3.0`.
+`versionCode 5` / `versionName 1.4.0` (di `app/build.gradle`) — rilis GitHub `v1.4.0`.

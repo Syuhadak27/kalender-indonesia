@@ -8,6 +8,10 @@ import android.content.res.Resources;
 /**
  * Pilihan tema: AUTO mengikuti sistem, LIGHT memaksa terang, DARK memaksa gelap.
  * Warna diambil dari values/colors.xml (terang) dan values-night/colors.xml (gelap).
+ *
+ * Penting: uiMode aplikasi dapat diubah oleh updateConfiguration. Karena itu AUTO
+ * selalu mengembalikan uiMode ke nilai SISTEM (diambil dari Resources.getSystem()),
+ * supaya tidak "nyangkut" di tema terakhir yang dipilih pengguna.
  */
 public final class ThemeHelper {
 
@@ -21,18 +25,16 @@ public final class ThemeHelper {
     /** Panggil SEBELUM super.onCreate(). */
     public static void apply(Activity activity) {
         int mode = mode(activity);
+        int night = systemNight();
+
+        if (mode == DARK) night = Configuration.UI_MODE_NIGHT_YES;
+        else if (mode == LIGHT) night = Configuration.UI_MODE_NIGHT_NO;
+
         Resources resources = activity.getResources();
         Configuration config = new Configuration(resources.getConfiguration());
-        int night = config.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
+        resources.updateConfiguration(config, resources.getDisplayMetrics());
 
-        if (mode != AUTO) {
-            int wanted = mode == DARK
-                    ? Configuration.UI_MODE_NIGHT_YES
-                    : Configuration.UI_MODE_NIGHT_NO;
-            config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | wanted;
-            resources.updateConfiguration(config, resources.getDisplayMetrics());
-            night = wanted;
-        }
         activity.setTheme(night == Configuration.UI_MODE_NIGHT_YES
                 ? R.style.AppThemeDark : R.style.AppTheme);
     }
@@ -42,9 +44,13 @@ public final class ThemeHelper {
         int mode = mode(context);
         if (mode == DARK) return true;
         if (mode == LIGHT) return false;
-        int night = context.getResources().getConfiguration().uiMode
+        return systemNight() == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Mode malam dari konfigurasi SISTEM, bukan dari resources aplikasi yang bisa diubah. */
+    private static int systemNight() {
+        return Resources.getSystem().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
-        return night == Configuration.UI_MODE_NIGHT_YES;
     }
 
     public static int mode(Context context) {
