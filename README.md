@@ -132,4 +132,4 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 5` / `versionName 1.4.0` (di `app/build.gradle`) — rilis GitHub `v1.4.0`.
+`versionCode 6` / `versionName 1.5.0` (di `app/build.gradle`) — rilis GitHub `v1.5.0`.

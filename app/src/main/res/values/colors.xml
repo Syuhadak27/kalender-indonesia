@@ -20,4 +20,9 @@
 
     <color name="white">#FFFFFFFF</color>
     <color name="white_translucent">#CCFFFFFF</color>
+
+    <!-- Header tetap navy di semua tema: warna teksnya harus selalu terang. -->
+    <color name="header_text">#FFFFFFFF</color>
+    <color name="header_subtext">#CCE5E7F0</color>
+    <color name="header_accent">#FFF5A524</color>
 </resources>
