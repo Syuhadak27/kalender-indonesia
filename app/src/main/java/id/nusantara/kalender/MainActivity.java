@@ -2,10 +2,13 @@ package id.nusantara.kalender;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -20,7 +23,15 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.time.LocalDate;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Layar utama: kalender bulanan + catatan per tanggal. Tanpa iklan & tanpa tracker. */
 public class MainActivity extends Activity {
@@ -42,6 +53,9 @@ public class MainActivity extends Activity {
     private boolean noteVisible;
     private boolean holidayExpanded;
     private AlertDialog yearDialog;
+    private File pendingInstall;
+    private ProgressDialog downloadProgress;
+    private static final int REQ_INSTALL_PERMISSION = 42;
 
     private LocalDate selected = LocalDate.now();
 
@@ -401,11 +415,144 @@ public class MainActivity extends Activity {
                     .setTitle(R.string.update_available_title)
                     .setMessage(getString(R.string.update_available_message,
                             result.latestVersion, installed, notes))
-                    .setPositiveButton(R.string.update_open_release, (dialog, which) ->
+                    .setPositiveButton(R.string.update_download_install, (dialog, which) -> {
+                        if (result.apkUrl == null) {
+                            new AlertDialog.Builder(this)
+                                    .setTitle(R.string.check_update)
+                                    .setMessage(R.string.update_no_apk)
+                                    .setPositiveButton(R.string.update_open_release, (d, w) ->
+                                            startActivity(new Intent(Intent.ACTION_VIEW,
+                                                    Uri.parse(result.htmlUrl))))
+                                    .setNegativeButton(R.string.close, null)
+                                    .show();
+                        } else {
+                            downloadAndInstall(result.apkUrl, result.latestVersion);
+                        }
+                    })
+                    .setNeutralButton(R.string.update_open_release, (dialog, which) ->
                             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(result.htmlUrl))))
                     .setNegativeButton(R.string.close, null)
                     .show();
         });
+    }
+
+    /** Unduh APK aset rilis lalu langsung memanggil installer sistem. */
+    private void downloadAndInstall(String apkUrl, String version) {
+        downloadProgress = new ProgressDialog(this);
+        downloadProgress.setTitle(R.string.check_update);
+        downloadProgress.setMessage(getString(R.string.update_downloading));
+        downloadProgress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        downloadProgress.setMax(100);
+        downloadProgress.setCancelable(false);
+        downloadProgress.show();
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                File apk = downloadApk(apkUrl, version);
+                runOnUiThread(() -> {
+                    if (downloadProgress != null) downloadProgress.dismiss();
+                    installApk(apk);
+                });
+            } catch (Exception e) {
+                String message = e.getMessage();
+                final String error = message == null ? e.getClass().getSimpleName() : message;
+                runOnUiThread(() -> {
+                    if (downloadProgress != null) downloadProgress.dismiss();
+                    new AlertDialog.Builder(this)
+                            .setTitle(R.string.check_update)
+                            .setMessage(getString(R.string.update_download_failed, error))
+                            .setPositiveButton(R.string.close, null)
+                            .show();
+                });
+            } finally {
+                executor.shutdown();
+            }
+        });
+    }
+
+    private File downloadApk(String urlString, String version) throws Exception {
+        String safeVersion = version.replaceAll("[^A-Za-z0-9._-]", "_");
+        File dir = new File(getCacheDir(), "apk");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("Gagal membuat folder unduhan");
+        File output = new File(dir, "update-" + safeVersion + ".apk");
+        if (output.exists() && !output.delete()) throw new Exception("Gagal menimpa APK lama");
+
+        HttpURLConnection connection = (HttpURLConnection) new URL(urlString).openConnection();
+        try {
+            connection.setInstanceFollowRedirects(true);
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(15000);
+            connection.setRequestProperty("User-Agent", "Kalender-Nusantara-UpdateChecker");
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw new Exception("HTTP " + code + " saat mengunduh APK");
+            }
+            long total = connection.getContentLengthLong();
+            int readTotal = 0;
+            byte[] buffer = new byte[8192];
+            try (InputStream raw = new BufferedInputStream(connection.getInputStream());
+                 FileOutputStream out = new FileOutputStream(output)) {
+                int read;
+                while ((read = raw.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                    readTotal += read;
+                    if (total > 0) {
+                        final int percent = (int) (readTotal * 100 / total);
+                        runOnUiThread(() -> {
+                            if (downloadProgress != null && downloadProgress.isShowing()) {
+                                downloadProgress.setProgress(Math.min(percent, 100));
+                            }
+                        });
+                    }
+                }
+            }
+        } finally {
+            connection.disconnect();
+        }
+        return output;
+    }
+
+    private void installApk(File apk) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !getPackageManager().canRequestPackageInstalls()) {
+            pendingInstall = apk;
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.check_update)
+                    .setMessage(R.string.update_install_permission)
+                    .setPositiveButton(R.string.update_settings, (dialog, which) -> {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivityForResult(intent, REQ_INSTALL_PERMISSION);
+                    })
+                    .setNegativeButton(R.string.close, null)
+                    .show();
+            return;
+        }
+        launchInstaller(apk);
+    }
+
+    private void launchInstaller(File apk) {
+        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        intent.setDataAndType(ApkFileProvider.uriFor(apk.getName()),
+                "application/vnd.android.package-archive");
+        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_INSTALL_PERMISSION && pendingInstall != null) {
+            File apk = pendingInstall;
+            pendingInstall = null;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                    || getPackageManager().canRequestPackageInstalls()) {
+                launchInstaller(apk);
+            } else {
+                Toast.makeText(this, R.string.update_install_permission, Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     private void showAboutDialog() {

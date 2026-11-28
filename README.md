@@ -50,10 +50,13 @@ https://api.github.com/repos/Syuhadak27/kalender-indonesia/releases/latest
 ```
 
 `UpdateChecker.java` memakai `HttpURLConnection` (tanpa library), membaca `tag_name`,
-`html_url`, `name`, dan `body`, lalu membandingkan versi rilis dengan `versionName`
-aplikasi. Jika lebih baru, muncul dialog **Update tersedia** dengan catatan rilis dan
-tombol **Buka halaman rilis**. Jika sudah terbaru atau gagal terhubung, ditampilkan
-pesan yang sesuai. Izin `INTERNET` dideklarasikan khusus untuk ini.
+`html_url`, `name`, `body`, dan `browser_download_url` aset `.apk`, lalu membandingkan
+versi rilis dengan `versionName` aplikasi. Jika lebih baru, muncul dialog **Update
+tersedia** dengan tombol **Unduh & pasang** (mengunduh APK ke cache lalu langsung
+memanggil installer sistem lewat `ApkFileProvider`) dan tombol cadangan **Buka halaman
+rilis**. Jika belum ada izin memasang dari sumber tidak dikenal, aplikasi mengarahkan
+ke Pengaturan lalu melanjutkan pemasangan. Izin `INTERNET` dan
+`REQUEST_INSTALL_PACKAGES` dideklarasikan untuk alur ini.
 
 ## Build lokal di mesin ini
 
@@ -127,4 +130,4 @@ app/src/main/res/       layout, drawable, menu, string, tema
 
 ## Versi
 
-`versionCode 3` / `versionName 1.2.0` (di `app/build.gradle`) — rilis GitHub `v1.2.0`.
+`versionCode 4` / `versionName 1.3.0` (di `app/build.gradle`) — rilis GitHub `v1.3.0`.

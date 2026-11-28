@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -37,21 +38,23 @@ public final class UpdateChecker {
         final String latestVersion;
         final String releaseName;
         final String htmlUrl;
+        final String apkUrl;
         final String notes;
         final String error;
 
         private Result(boolean updateAvailable, String latestVersion, String releaseName,
-                       String htmlUrl, String notes, String error) {
+                       String htmlUrl, String apkUrl, String notes, String error) {
             this.updateAvailable = updateAvailable;
             this.latestVersion = latestVersion;
             this.releaseName = releaseName;
             this.htmlUrl = htmlUrl;
+            this.apkUrl = apkUrl;
             this.notes = notes;
             this.error = error;
         }
 
         static Result error(String message) {
-            return new Result(false, null, null, null, null, message);
+            return new Result(false, null, null, null, null, null, message);
         }
     }
 
@@ -100,7 +103,8 @@ public final class UpdateChecker {
             boolean newer = isNewer(tag, current);
             String notes = jsonString(json, "body");
             if (notes != null && notes.length() > 400) notes = notes.substring(0, 400) + "…";
-            return new Result(newer, tag, jsonString(json, "name"), htmlUrl, notes, null);
+            String apkUrl = findApkAsset(json);
+            return new Result(newer, tag, jsonString(json, "name"), htmlUrl, apkUrl, notes, null);
         } finally {
             connection.disconnect();
         }
@@ -147,6 +151,18 @@ public final class UpdateChecker {
             }
         }
         return value.toString();
+    }
+
+    /** Cari URL aset pertama yang berakhir dengan .apk pada objek assets[]. */
+    static String findApkAsset(String json) {
+        int from = 0;
+        int at;
+        while ((at = json.indexOf("\"browser_download_url\"", from)) >= 0) {
+            String url = jsonString(json.substring(at), "browser_download_url");
+            if (url != null && url.toLowerCase(Locale.ROOT).endsWith(".apk")) return url;
+            from = at + 1;
+        }
+        return null;
     }
 
     private static String currentVersion(Activity activity) throws Exception {
